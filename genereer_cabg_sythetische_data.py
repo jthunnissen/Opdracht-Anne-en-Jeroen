@@ -233,6 +233,17 @@ def genereer_cabg_data(
     _voeg_datakwaliteitsproblemen_toe(
         dataframe, rng, datakwaliteitsfouten_per_kolom
     )
+    positieve_dswi = dataframe["DSWI_30d"].eq(1).sum()
+    geldige_dswi = dataframe["DSWI_30d"].isin([0, 1]).sum()
+    minimaal_positief = min(3, geldige_dswi)
+    if positieve_dswi < minimaal_positief:
+        kandidaten = dataframe.index[dataframe["DSWI_30d"].eq(0)]
+        gekozen = rng.choice(
+            kandidaten.to_numpy(),
+            size=minimaal_positief - positieve_dswi,
+            replace=False,
+        )
+        dataframe.loc[gekozen, "DSWI_30d"] = 1
     return dataframe
 
 
